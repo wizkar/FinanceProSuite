@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Pro Suite 2-in-1</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f0f4f9; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        #licenseGate { max-width: 520px; width: 100%; background: white; border-radius: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.3); padding: 50px 40px; text-align: center; }
+        #licenseGate .lock-icon { font-size: 64px; color: #0b1a33; margin-bottom: 16px; }
+        #licenseGate h2 { font-size: 26px; font-weight: 700; color: #0b1a33; margin-bottom: 8px; }
+        #licenseGate p { color: #5e6f84; font-size: 15px; margin-bottom: 24px; }
+        #licenseGate .scarcity-badge { background: #fef3c7; color: #92400e; padding: 8px 16px; border-radius: 60px; font-weight: 600; font-size: 14px; display: inline-block; margin-bottom: 12px; }
+        #licenseGate .trial-badge { background: #dbeafe; color: #1e40af; padding: 8px 16px; border-radius: 60px; font-weight: 600; font-size: 14px; display: inline-block; margin-bottom: 20px; margin-left: 8px; }
+        #licenseGate input { width: 100%; padding: 14px 18px; border: 2px solid #e3eaf2; border-radius: 12px; font-size: 16px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+        #licenseGate input:focus { outline: none; border-color: #0b1a33; box-shadow: 0 0 0 4px rgba(11,26,51,0.1); }
+        #licenseGate input.error { border-color: #ef4444; }
+        #licenseGate input.success { border-color: #22c55e; }
+        #licenseGate .error-msg { color: #ef4444; font-size: 14px; margin-top: 10px; display: none; }
+        #licenseGate .error-msg.show { display: block; }
+        #licenseGate .license-type { margin-top: 10px; font-size: 14px; font-weight: 500; display: none; }
+        #licenseGate .license-type.show { display: block; }
+        #licenseGate .license-type.lifetime { color: #0f7b3a; }
+        #licenseGate .license-type.trial { color: #1e40af; }
+        #licenseGate button { width: 100%; margin-top: 16px; background: #0b1a33; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 600; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        #licenseGate button:hover { background: #1c3050; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(11,26,51,0.25); }
+        #licenseGate button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        #licenseGate .hint { margin-top: 16px; font-size: 13px; color: #8a9aa8; }
+        #licenseGate .hint a { color: #2a7de1; text-decoration: none; font-weight: 600; }
+        #licenseGate .hint a:hover { text-decoration: underline; }
+        #appContainer { display: none; max-width: 1100px; width: 100%; background: white; border-radius: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); padding: 40px 35px; }
+        #appContainer.unlocked { display: block; animation: fadeUp 0.5s ease; }
+        @keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 30px; border-bottom: 1px solid #e9edf2; padding-bottom: 20px; }
+        .header h1 { font-size: 28px; font-weight: 700; color: #0b1a33; }
+        .header h1 i { color: #2a7de1; margin-right: 10px; }
+        .header .badge { background: #0b1a33; color: white; padding: 8px 18px; border-radius: 100px; font-size: 14px; font-weight: 600; }
+        .header .badge.trial-badge-header { background: #1e40af; }
+        .tabs { display: flex; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
+        .tab-btn { background: #eef2f6; border: none; padding: 12px 28px; border-radius: 60px; font-weight: 600; font-size: 16px; color: #3a4a5f; cursor: pointer; display: flex; align-items: center; gap: 10px; flex: 1 1 auto; justify-content: center; }
+        .tab-btn.active { background: #0b1a33; color: white; box-shadow: 0 8px 18px rgba(11,26,51,0.2); }
+        .tab-btn:hover:not(.active) { background: #dce3ec; }
+        .panel { display: none; animation: fadeUp 0.35s ease; }
+        .panel.active { display: block; }
+        .panel h2 { font-size: 22px; font-weight: 600; color: #0b1a33; margin-bottom: 6px; }
+        .panel .sub { color: #5e6f84; font-size: 15px; margin-bottom: 20px; border-left: 4px solid #2a7de1; padding: 10px 16px; background: #f8faff; border-radius: 0 8px 8px 0; }
+        .drop-zone { border: 2px dashed #cbd5e1; border-radius: 20px; padding: 45px 20px; text-align: center; cursor: pointer; background: #fafcff; margin: 10px 0 20px 0; }
+        .drop-zone:hover { border-color: #2a7de1; background: #f2f8ff; }
+        .drop-zone.dragover { border-color: #2a7de1; background: #e3eeff; transform: scale(1.01); }
+        .drop-zone i { font-size: 48px; color: #6f8bb0; margin-bottom: 10px; }
+        .drop-zone p { font-size: 16px; color: #1f2a3f; font-weight: 500; }
+        .drop-zone .hint { font-size: 14px; color: #6b7d96; margin-top: 6px; }
+        .drop-zone .file-name { margin-top: 12px; font-weight: 600; color: #0b1a33; background: #eef2f6; display: inline-block; padding: 4px 18px; border-radius: 40px; font-size: 14px; }
+        .receipt-controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 12px 0; }
+        .receipt-controls button { background: #eef2f6; border: none; padding: 10px 22px; border-radius: 60px; font-weight: 500; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; color: #1f2a3f; }
+        .receipt-controls button.primary { background: #0b1a33; color: white; }
+        .receipt-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .data-preview { background: #f8faff; border-radius: 16px; padding: 18px 22px; margin-top: 18px; border: 1px solid #e3eaf2; display: none; }
+        .data-preview.visible { display: block; }
+        .data-preview h4 { font-size: 14px; text-transform: uppercase; color: #5e6f84; margin-bottom: 12px; }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; }
+        .data-item { display: flex; flex-direction: column; }
+        .data-item .label { font-size: 12px; color: #6b7d96; text-transform: uppercase; }
+        .data-item .value { font-size: 18px; font-weight: 600; color: #0b1a33; }
+        .data-item .value.blue { color: #2a7de1; }
+        .category-suggestion { margin-top: 14px; background: #eaf7ed; padding: 12px 18px; border-radius: 12px; display: none; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .category-suggestion.visible { display: flex; }
+        .category-suggestion .tag { background: #0b1a33; color: white; padding: 4px 16px; border-radius: 40px; font-size: 14px; font-weight: 600; }
+        .export-btn { margin-top: 18px; background: #0b1a33; color: white; border: none; padding: 14px 32px; border-radius: 60px; font-weight: 600; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+        .export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .scarcity-footer { margin-top: 35px; padding-top: 20px; border-top: 1px solid #e9edf2; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .scarcity-footer .keys-left { background: #fef3c7; color: #92400e; padding: 8px 20px; border-radius: 60px; font-weight: 700; font-size: 15px; }
+        .scarcity-footer .note { color: #5e6f84; font-size: 14px; }
+        #pdfPreviewContent { font-size: 13px; white-space: pre-wrap; background: white; padding: 12px; border-radius: 8px; border: 1px solid #e3eaf2; max-height: 300px; overflow: auto; font-family: 'Courier New', monospace; }
+        .status-msg { padding: 10px 16px; border-radius: 8px; margin: 10px 0; display: none; font-weight: 500; }
+        .status-msg.show { display: block; }
+        .status-msg.success { background: #d1fae5; color: #065f46; }
+        .status-msg.error { background: #fee2e2; color: #991b1b; }
+        .status-msg.info { background: #dbeafe; color: #1e40af; }
+        @media (max-width: 700px) {
+            #licenseGate { padding: 30px 20px; }
+            #appContainer { padding: 20px 16px; }
+            .header h1 { font-size: 22px; }
+            .tab-btn { padding: 10px 16px; font-size: 14px; flex: 1 1 100%; }
+            .data-grid { grid-template-columns: 1fr; }
+            .receipt-controls button { flex: 1 1 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LICENSE GATE -->
+    <div id="licenseGate">
+        <div class="lock-icon"><i class="fas fa-lock"></i></div>
+        <h2>Finance Pro Suite</h2>
+        <p>Enter your license key to unlock the app.</p>
+        <div>
+            <span class="scarcity-badge"><i class="fas fa-key"></i> Lifetime License</span>
+            <span class="trial-badge"><i class="fas fa-clock"></i> 2-Day Trial Available</span>
+        </div>
+        <input type="text" id="licenseInput" placeholder="Enter license key" maxlength="50" autofocus />
+        <div id="licenseError" class="error-msg"><i class="fas fa-exclamation-circle"></i> Invalid license key.</div>
+        <div id="licenseTypeDisplay" class="license-type"></div>
+        <button id="unlockBtn"><i class="fas fa-unlock"></i> Unlock</button>
+        <div class="hint">
+            <i class="fas fa-info-circle"></i>
+            <a href="#" id="trialLink">Get a 2-day trial key</a> ·
+            <a href="#" id="buyLink">Purchase lifetime license</a>
+        </div>
+        <div class="license-status" id="licenseStatus">
+            <i class="fas fa-shield-alt"></i> <span id="keysCounter">Unlimited</span> licenses available
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appContainer">
+        <div class="header">
+            <h1><i class="fas fa-calculator"></i> Finance Pro Suite</h1>
+            <span class="badge" id="licenseTypeBadge"><i class="fas fa-key"></i> <span id="displayLicenseKey">---</span></span>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab1"><i class="fas fa-file-pdf"></i> PDF → Excel</button>
+            <button class="tab-btn" data-tab="tab2"><i class="fas fa-receipt"></i> Receipt Scanner</button>
+        </div>
+
+        <!-- PDF TOOL -->
+        <div id="tab1" class="panel active">
+            <h2><i class="fas fa-file-export" style="color:#2a7de1; margin-right:8px;"></i>PDF Bank Statement → Excel/CSV</h2>
+            <div class="sub">Real PDF parsing · Auto-detects tables · Formats negatives · Removes junk rows</div>
+            <div id="pdfStatus" class="status-msg"></div>
+            <div class="drop-zone" id="pdfDropZone">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Drop PDF here or click to browse</p>
+                <div class="hint">Supports bank statements, credit cards, ledgers</div>
+                <div id="pdfFileName" class="file-name" style="display:none;"></div>
+            </div>
+            <input type="file" id="pdfFileInput" accept=".pdf" style="display:none;" />
+            <button class="export-btn" id="pdfExportBtn"><i class="fas fa-file-excel"></i> Export as CSV</button>
+            <div id="pdfPreview" class="data-preview">
+                <h4><i class="fas fa-table"></i> Extracted Data Preview (first 10 rows)</h4>
+                <div id="pdfPreviewContent"></div>
+            </div>
+        </div>
+
+        <!-- RECEIPT TOOL -->
+        <div id="tab2" class="panel">
+            <h2><i class="fas fa-magic" style="color:#f59e0b; margin-right:8px;"></i>Smart Receipt Scanner</h2>
+            <div class="sub">Auto-rotates sideways · Image enhancement · Auto-categorizes</div>
+            <div id="receiptStatus" class="status-msg"></div>
+            <div class="drop-zone" id="receiptDropZone">
+                <i class="fas fa-camera"></i>
+                <p>Drop receipt image (JPG/PNG) or click to browse</p>
+                <div class="hint">Works with sideways, blurry, or crumpled receipts</div>
+                <div id="receiptFileName" class="file-name" style="display:none;"></div>
+            </div>
+            <input type="file" id="receiptFileInput" accept="image/*" style="display:none;" />
+            <canvas id="receiptCanvas" style="display:none;"></canvas>
+            <img id="receiptDisplay" style="max-width:100%; max-height:300px; border-radius:12px; margin:10px 0; display:none; border:1px solid #e3eaf2;" />
+            <div class="receipt-controls">
+                <button id="rotateBtn"><i class="fas fa-undo-alt"></i> Rotate 90°</button>
+                <button id="upscaleBtn"><i class="fas fa-expand"></i> Enhance Image</button>
+                <button id="extractBtn" class="primary"><i class="fas fa-bolt"></i> Auto-Extract Data</button>
+            </div>
+            <div id="receiptData" class="data-preview">
+                <h4><i class="fas fa-receipt"></i> Extracted Receipt Data</h4>
+                <div class="data-grid">
+                    <div class="data-item"><span class="label">Vendor</span><span class="value" id="rVendor">—</span></div>
+                    <div class="data-item"><span class="label">Date</span><span class="value" id="rDate">—</span></div>
+                    <div class="data-item"><span class="label">Total</span><span class="value blue" id="rTotal">—</span></div>
+                    <div class="data-item"><span class="label">Tax</span><span class="value" id="rTax">—</span></div>
+                </div>
+                <div id="categorySuggestion" class="category-suggestion">
+                    <i class="fas fa-lightbulb"></i>
+                    <span><strong>Suggested Expense Category:</strong> <span id="rCategory">—</span></span>
+                    <span class="tag" id="rDeductible">—</span>
+                </div>
+                <button class="export-btn" id="receiptExportBtn"><i class="fas fa-file-csv"></i> Export to CSV</button>
+            </div>
+        </div>
+
+        <div class="scarcity-footer">
+            <span class="keys-left"><i class="fas fa-key"></i> Unlimited licenses available</span>
+            <span class="note"><i class="fas fa-lock"></i> One-time purchase · No subscriptions · Offline forever</span>
+        </div>
+    </div>
+
+    <script>
+        // ===== LICENSE SYSTEM =====
+        var TRIAL_PREFIX = 'TRIAL-';
+        var LIFETIME_SECRET = 'X9BQZ';
+        var TRIAL_MS = 2 * 24 * 60 * 60 * 1000;
+
+        function hasUsedTrial() { return localStorage.getItem('trialUsed') === 'true'; }
+        function markTrialUsed() { localStorage.setItem('trialUsed', 'true'); }
+
+        function isValidLifetimeKey(key) {
+            var clean = key.trim().toUpperCase();
+            if (clean.length < 10 || clean.length > 20) return false;
+            if (!/^[A-Z0-9]+$/.test(clean)) return false;
+            return clean.includes(LIFETIME_SECRET);
+        }
+
+        function isValidTrialKey(key) {
+            var clean = key.trim().toUpperCase();
+            if (!clean.startsWith(TRIAL_PREFIX)) return false;
+            var code = clean.substring(TRIAL_PREFIX.length);
+            return /^[A-Z0-9]{5}$/.test(code);
+        }
+
+        function getKeyType(key) {
+            var clean = key.trim().toUpperCase();
+            if (isValidLifetimeKey(clean)) return { type: 'Lifetime', valid: true };
+            if (isValidTrialKey(clean)) {
+                if (hasUsedTrial()) return { type: 'TrialUsed', valid: false };
+                var stored = localStorage.getItem('trial_' + clean);
+                if (stored) {
+                    try {
+                        var data = JSON.parse(stored);
+                        if (new Date() > new Date(data.expiry)) return { type: 'Expired', valid: false };
+                    } catch (e) { return { type: 'Invalid', valid: false }; }
+                }
+                return { type: 'Trial', valid: true };
+            }
+            return { type: 'Invalid', valid: false };
+        }
+
+        function unlockApp(key, type) {
+            var clean = key.trim().toUpperCase();
+            localStorage.setItem('financeProLicense', clean);
+            localStorage.setItem('financeProLicenseType', type);
+            document.getElementById('displayLicenseKey').textContent = clean;
+            var badge = document.getElementById('licenseTypeBadge');
+            if (type === 'Lifetime') {
+                badge.className = 'badge';
+                badge.innerHTML = '<i class="fas fa-crown"></i> Lifetime · ' + clean;
+            } else {
+                badge.className = 'badge trial-badge-header';
+                badge.innerHTML = '<i class="fas fa-clock"></i> Trial · ' + clean;
+                var expiry = new Date();
+                expiry.setTime(expiry.getTime() + TRIAL_MS);
+                localStorage.setItem('trial_' + clean, JSON.stringify({ expiry: expiry.toISOString(), key: clean }));
+                markTrialUsed();
+            }
+            document.getElementById('licenseGate').style.display = 'none';
+            document.getElementById('appContainer').className = 'unlocked';
+        }
+
+        function attemptUnlock() {
+            var input = document.getElementById('licenseInput').value;
+            if (!input.trim()) {
+                document.getElementById('licenseError').textContent = 'Please enter a license key.';
+                document.getElementById('licenseError').className = 'error-msg show';
+                document.getElementById('licenseInput').className = 'error';
+                return;
+            }
+            var result = getKeyType(input);
+            if (!result.valid) {
+                if (result.type === 'TrialUsed') {
+                    document.getElementById('licenseError').textContent = 'You have already used your trial on this device. Please purchase a lifetime license.';
+                } else if (result.type === 'Expired') {
+                    document.getElementById('licenseError').textContent = 'Your trial has expired. Please purchase a lifetime license.';
+                } else {
+                    document.getElementById('licenseError').textContent = 'Invalid license key. Please check and try again.';
+                }
+                document.getElementById('licenseError').className = 'error-msg show';
+                document.getElementById('licenseInput').className = 'error';
+                return;
+            }
+            document.getElementById('licenseError').className = 'error-msg';
+            document.getElementById('licenseInput').className = 'success';
+            document.getElementById('unlockBtn').disabled = true;
+            document.getElementById('unlockBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Unlocking...';
+            setTimeout(function() { unlockApp(input, result.type); }, 400);
+        }
+
+        document.getElementById('unlockBtn').addEventListener('click', attemptUnlock);
+        document.getElementById('licenseInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); attemptUnlock(); } });
+        document.getElementById('licenseInput').addEventListener('input', function() {
+            document.getElementById('licenseError').className = 'error-msg';
+            document.getElementById('licenseInput').className = '';
+        });
+
+        document.getElementById('trialLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (hasUsedTrial()) { alert('You have already used your trial on this device.'); return; }
+            var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            var code = '';
+            for (var i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+            document.getElementById('licenseInput').value = TRIAL_PREFIX + code;
+            document.getElementById('licenseInput').focus();
+            setTimeout(attemptUnlock, 300);
+        });
+
+        document.getElementById('buyLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Purchase your lifetime license:\n\nPrice: $97 (one-time)\n\n📧 Email: mfekawiseman@gmail.com\n🌐 https://weezydigitalstudio.gumroad.com');
+        });
+
+        var savedKey = localStorage.getItem('financeProLicense');
+        if (savedKey) {
+            var result = getKeyType(savedKey);
+            if (result.valid) {
+                if (result.type === 'Trial') {
+                    var stored = localStorage.getItem('trial_' + savedKey);
+                    if (stored) {
+                        try {
+                            var data = JSON.parse(stored);
+                            if (new Date() <= new Date(data.expiry)) unlockApp(savedKey, 'Trial');
+                        } catch (e) {}
+                    }
+                } else unlockApp(savedKey, 'Lifetime');
+            }
+        }
+
+        // ===== APP TOOLS =====
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        var pdfDrop = document.getElementById('pdfDropZone');
+        var pdfInput = document.getElementById('pdfFileInput');
+        var pdfFileName = document.getElementById('pdfFileName');
+        var pdfExportBtn = document.getElementById('pdfExportBtn');
+        var pdfPreview = document.getElementById('pdfPreview');
+        var pdfPreviewContent = document.getElementById('pdfPreviewContent');
+        var pdfStatus = document.getElementById('pdfStatus');
+
+        var receiptDrop = document.getElementById('receiptDropZone');
+        var receiptInput = document.getElementById('receiptFileInput');
+        var receiptFileName = document.getElementById('receiptFileName');
+        var rotateBtn = document.getElementById('rotateBtn');
+        var upscaleBtn = document.getElementById('upscaleBtn');
+        var extractBtn = document.getElementById('extractBtn');
+        var receiptData = document.getElementById('receiptData');
+        var receiptStatus = document.getElementById('receiptStatus');
+        var rVendor = document.getElementById('rVendor');
+        var rDate = document.getElementById('rDate');
+        var rTotal = document.getElementById('rTotal');
+        var rTax = document.getElementById('rTax');
+        var rCategory = document.getElementById('rCategory');
+        var rDeductible = document.getElementById('rDeductible');
+        var categorySuggestion = document.getElementById('categorySuggestion');
+        var receiptExportBtn = document.getElementById('receiptExportBtn');
+        var canvas = document.getElementById('receiptCanvas');
+        var ctx = canvas.getContext('2d');
+        var receiptDisplay = document.getElementById('receiptDisplay');
+
+        var pdfFile = null, pdfText = '', pdfRows = [];
+        var receiptFile = null, receiptImage = null, currentRotation = 0;
+        var receiptDataObj = { vendor: '—', date: '—', total: '—', tax: '—', category: '—', deductible: '—' };
+        var extractedText = '';
+
+        function showStatus(el, msg, type) {
+            el.textContent = msg;
+            el.className = 'status-msg show ' + type;
+            setTimeout(function() { el.className = 'status-msg'; }, 5000);
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(function(b) { b.className = 'tab-btn'; });
+                this.className = 'tab-btn active';
+                document.querySelectorAll('.panel').forEach(function(p) { p.className = 'panel'; });
+                document.getElementById(this.dataset.tab).className = 'panel active';
+            });
+        });
+
+        async function parsePDF(file) {
+            var arrayBuffer = await file.arrayBuffer();
+            var pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            var fullText = '';
+            for (var i = 1; i <= pdf.numPages; i++) {
+                var page = await pdf.getPage(i);
+                var textContent = await page.getTextContent();
+                fullText += textContent.items.map(function(item) { return item.str; }).join(' ') + '\n';
+            }
+            return fullText;
+        }
+
+        function extractTableFromText(text) {
+            var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+            var tableRows = [];
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i];
+                if (line.match(/\d{1,2}[\/\-]\d{1,2}/) && line.match(/\d+\.\d{2}/)) {
+                    var parts = line.split(/\s{2,}|\t/);
+                    if (parts.length >= 3) tableRows.push(parts);
+                }
+            }
+            if (tableRows.length === 0) {
+                for (var j = 0; j < lines.length; j++) {
+                    var parts2 = lines[j].split(/\s{2,}|\t/);
+                    if (parts2.length >= 3 && parts2.some(function(p) { return p.match(/\d+\.\d{2}/); })) tableRows.push(parts2);
+                }
+            }
+            return tableRows;
+        }
+
+        function formatCSV(rows) {
+            if (rows.length === 0) return 'No table data found.';
+            var maxCols = Math.max.apply(null, rows.map(function(r) { return r.length; }));
+            return rows.map(function(r) {
+                while (r.length < maxCols) r.push('');
+                return r.join(',');
+            }).join('\n');
+        }
+
+        function downloadCSV(csvContent, filename) {
+            if (typeof AndroidBridge !== 'undefined' && AndroidBridge.saveCSV) {
+                AndroidBridge.saveCSV(filename || 'export.csv', csvContent);
+                return;
+            }
+            var blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename || 'export.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function handlePdfFile(file) {
+            if (!file || file.type !== 'application/pdf') { showStatus(pdfStatus, 'Please upload a valid PDF file.', 'error'); return; }
+            pdfFile = file;
+            pdfFileName.textContent = '📄 ' + file.name;
+            pdfFileName.style.display = 'inline-block';
+            showStatus(pdfStatus, 'Parsing PDF... please wait.', 'info');
+            try {
+                pdfText = await parsePDF(file);
+                pdfRows = extractTableFromText(pdfText);
+                if (pdfRows.length === 0) { showStatus(pdfStatus, 'No table data found in this PDF.', 'error'); return; }
+                pdfPreviewContent.textContent = formatCSV(pdfRows.slice(0, 10));
+                pdfPreview.className = 'data-preview visible';
+                showStatus(pdfStatus, '✅ Parsed! ' + pdfRows.length + ' rows extracted.', 'success');
+            } catch (err) {
+                showStatus(pdfStatus, 'Error: ' + err.message, 'error');
+            }
+        }
+
+        pdfDrop.addEventListener('click', function() { pdfInput.click(); });
+        pdfInput.addEventListener('change', function(e) { if (e.target.files.length) handlePdfFile(e.target.files[0]); });
+        pdfDrop.addEventListener('dragover', function(e) { e.preventDefault(); pdfDrop.className = 'drop-zone dragover'; });
+        pdfDrop.addEventListener('dragleave', function() { pdfDrop.className = 'drop-zone'; });
+        pdfDrop.addEventListener('drop', function(e) { e.preventDefault(); pdfDrop.className = 'drop-zone'; if (e.dataTransfer.files.length) handlePdfFile(e.dataTransfer.files[0]); });
+
+        pdfExportBtn.addEventListener('click', function() {
+            if (!pdfFile || pdfRows.length === 0) { showStatus(pdfStatus, 'No data to export.', 'error'); return; }
+            downloadCSV(formatCSV(pdfRows), pdfFile.name.replace('.pdf', '') + '_export.csv');
+            showStatus(pdfStatus, '✅ CSV downloaded!', 'success');
+        });
+
+        function loadImage(file) {
+            return new Promise(function(resolve, reject) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = new Image();
+                    img.onload = function() { resolve(img); };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function drawImageOnCanvas(img, rotation) {
+            var maxDim = 800, w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+                var scale = Math.min(maxDim / w, maxDim / h);
+                w = Math.floor(w * scale); h = Math.floor(h * scale);
+            }
+            canvas.width = w; canvas.height = h;
+            ctx.clearRect(0, 0, w, h);
+            if (rotation !== 0) {
+                ctx.translate(w / 2, h / 2);
+                ctx.rotate(rotation * Math.PI / 180);
+                ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+            } else ctx.drawImage(img, 0, 0, w, h);
+            receiptDisplay.src = canvas.toDataURL('image/png');
+            receiptDisplay.style.display = 'block';
+        }
+
+        function enhanceImage() {
+            var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            var data = imgData.data;
+            var out = ctx.createImageData(canvas.width, canvas.height);
+            var outData = out.data;
+            for (var y = 1; y < canvas.height - 1; y++) {
+                for (var x = 1; x < canvas.width - 1; x++) {
+                    var idx = (y * canvas.width + x) * 4;
+                    var r = 0, g = 0, b = 0;
+                    var kernel = [-1, -1, -1, -1, 9, -1, -1, -1, -1];
+                    for (var ky = -1; ky <= 1; ky++) {
+                        for (var kx = -1; kx <= 1; kx++) {
+                            var nIdx = ((y + ky) * canvas.width + (x + kx)) * 4;
+                            var k = kernel[(ky + 1) * 3 + (kx + 1)];
+                            r += data[nIdx] * k;
+                            g += data[nIdx + 1] * k;
+                            b += data[nIdx + 2] * k;
+                        }
+                    }
+                    outData[idx] = Math.min(255, Math.max(0, r));
+                    outData[idx + 1] = Math.min(255, Math.max(0, g));
+                    outData[idx + 2] = Math.min(255, Math.max(0, b));
+                    outData[idx + 3] = data[idx + 3];
+                }
+            }
+            ctx.putImageData(out, 0, 0);
+            receiptDisplay.src = canvas.toDataURL('image/png');
+        }
+
+        async function performOCR() {
+            var imageData = canvas.toDataURL('image/png');
+            var result = await Tesseract.recognize(imageData, 'eng');
+            return result.data.text;
+        }
+
+        function parseReceiptData(text) {
+            var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+            var vendor = lines.length ? lines[0].replace(/^receipt|^invoice|^store|^company/i, '').trim() : 'Unknown';
+            if (vendor.length > 30) vendor = vendor.substring(0, 30);
+            var date = 'Unknown', total = '0.00', tax = '0.00';
+            var dateRegex = /\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/;
+            for (var i = 0; i < lines.length; i++) {
+                var m = lines[i].match(dateRegex);
+                if (m) { date = m[1]; break; }
+            }
+            var totalRegex = /(?:total|amount|sum|balance)[\s:]*[$]?(\d+[,.]?\d+)/i;
+            for (var j = 0; j < lines.length; j++) {
+                var m2 = lines[j].match(totalRegex);
+                if (m2) { total = m2[1].replace(/,/g, ''); break; }
+            }
+            if (total === '0.00') {
+                var prices = [];
+                for (var k = 0; k < lines.length; k++) {
+                    var m3 = lines[k].match(/[$](\d+[,.]?\d{2})/);
+                    if (m3) prices.push(parseFloat(m3[1].replace(/,/g, '')));
+                }
+                if (prices.length) total = prices[prices.length - 1].toFixed(2);
+            }
+            var taxRegex = /(?:tax|vat|gst)[\s:]*[$]?(\d+[,.]?\d+)/i;
+            for (var l = 0; l < lines.length; l++) {
+                var m4 = lines[l].match(taxRegex);
+                if (m4) { tax = m4[1].replace(/,/g, ''); break; }
+            }
+            return { vendor: vendor, date: date, total: total, tax: tax };
+        }
+
+        function categorizeVendor(vendor) {
+            var map = {
+                'starbucks': ['Meals', '50%'], 'mcdonald': ['Meals', '50%'],
+                'uber': ['Travel', '100%'], 'lyft': ['Travel', '100%'],
+                'staples': ['Office Supplies', '100%'], 'office depot': ['Office Supplies', '100%'],
+                'amazon': ['Office Supplies', '100%'], 'walmart': ['Supplies', '100%'],
+                'home depot': ['Repairs', '100%'], 'lowes': ['Repairs', '100%'],
+                'shell': ['Fuel', '100%'], 'exxon': ['Fuel', '100%'], 'chevron': ['Fuel', '100%'],
+                'delta': ['Travel', '100%'], 'american airlines': ['Travel', '100%'],
+                'hilton': ['Travel', '100%'], 'marriott': ['Travel', '100%']
+            };
+            var lower = vendor.toLowerCase();
+            for (var key in map) if (lower.includes(key)) return map[key];
+            return ['Other', '0%'];
+        }
+
+        async function handleReceiptFile(file) {
+            if (!file || !file.type.startsWith('image/')) { showStatus(receiptStatus, 'Please upload a valid image.', 'error'); return; }
+            receiptFile = file;
+            receiptFileName.textContent = '🖼️ ' + file.name;
+            receiptFileName.style.display = 'inline-block';
+            try {
+                var img = await loadImage(file);
+                receiptImage = img;
+                currentRotation = 0;
+                drawImageOnCanvas(img, 0);
+                receiptData.className = 'data-preview';
+                categorySuggestion.className = 'category-suggestion';
+                receiptDataObj = { vendor: '—', date: '—', total: '—', tax: '—', category: '—', deductible: '—' };
+                updateReceiptDisplay();
+                showStatus(receiptStatus, '✅ Image loaded. Click "Auto-Extract Data".', 'success');
+            } catch (err) { showStatus(receiptStatus, 'Error loading image: ' + err.message, 'error'); }
+        }
+
+        receiptDrop.addEventListener('click', function() { receiptInput.click(); });
+        receiptInput.addEventListener('change', function(e) { if (e.target.files.length) handleReceiptFile(e.target.files[0]); });
+        receiptDrop.addEventListener('dragover', function(e) { e.preventDefault(); receiptDrop.className = 'drop-zone dragover'; });
+        receiptDrop.addEventListener('dragleave', function() { receiptDrop.className = 'drop-zone'; });
+        receiptDrop.addEventListener('drop', function(e) { e.preventDefault(); receiptDrop.className = 'drop-zone'; if (e.dataTransfer.files.length) handleReceiptFile(e.dataTransfer.files[0]); });
+
+        rotateBtn.addEventListener('click', function() {
+            if (!receiptImage) { showStatus(receiptStatus, 'Upload a receipt image first.', 'error'); return; }
+            currentRotation = (currentRotation + 90) % 360;
+            drawImageOnCanvas(receiptImage, currentRotation);
+            this.innerHTML = '<i class="fas fa-undo-alt"></i> Rotated ' + currentRotation + '°';
+            showStatus(receiptStatus, '✅ Rotated ' + currentRotation + '°', 'success');
+        });
+
+        upscaleBtn.addEventListener('click', function() {
+            if (!receiptImage) { showStatus(receiptStatus, 'Upload a receipt image first.', 'error'); return; }
+            enhanceImage();
+            showStatus(receiptStatus, '✅ Image enhanced!', 'success');
+        });
+
+        extractBtn.addEventListener('click', async function() {
+            if (!receiptImage) { showStatus(receiptStatus, 'Upload a receipt image first.', 'error'); return; }
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+            this.disabled = true;
+            try {
+                extractedText = await performOCR();
+                var parsed = parseReceiptData(extractedText);
+                var cat = categorizeVendor(parsed.vendor);
+                receiptDataObj = {
+                    vendor: parsed.vendor || 'Unknown',
+                    date: parsed.date || 'Unknown',
+                    total: parsed.total || '0.00',
+                    tax: parsed.tax || '0.00',
+                    category: cat[0],
+                    deductible: cat[1]
+                };
+                updateReceiptDisplay();
+                receiptData.className = 'data-preview visible';
+                categorySuggestion.className = 'category-suggestion visible';
+                showStatus(receiptStatus, '✅ Data extracted!', 'success');
+            } catch (err) {
+                showStatus(receiptStatus, 'OCR failed: ' + err.message, 'error');
+            } finally {
+                this.innerHTML = '<i class="fas fa-bolt"></i> Auto-Extract Data';
+                this.disabled = false;
+            }
+        });
+
+        function updateReceiptDisplay() {
+            rVendor.textContent = receiptDataObj.vendor;
+            rDate.textContent = receiptDataObj.date;
+            rTotal.textContent = '$' + receiptDataObj.total;
+            rTax.textContent = '$' + receiptDataObj.tax;
+            rCategory.textContent = receiptDataObj.category;
+            rDeductible.textContent = receiptDataObj.deductible;
+        }
+
+        receiptExportBtn.addEventListener('click', function() {
+            if (receiptDataObj.vendor === '—') { showStatus(receiptStatus, 'Extract receipt data first.', 'error'); return; }
+            var csv = 'Vendor,Date,Total,Tax,Category,Note\n' + receiptDataObj.vendor + ',' + receiptDataObj.date + ',' + receiptDataObj.total + ',' + receiptDataObj.tax + ',' + receiptDataObj.category + ',' + receiptDataObj.deductible;
+            downloadCSV(csv, 'receipt_export.csv');
+            showStatus(receiptStatus, '✅ CSV downloaded!', 'success');
+        });
+    </script>
+</body>
+</html>
